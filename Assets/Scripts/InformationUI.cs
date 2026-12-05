@@ -2,10 +2,19 @@ using UnityEngine;
 using TMPro;
 public class InformationUI : MonoBehaviour
 {
+    public static InformationUI Instance { get; private set; }
     [SerializeField] private GameObject ErrorPrefab;
     [SerializeField] private GameObject InfoPrefab;
     [SerializeField] private Transform Parent;
-
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
+    }
     public void Error(string msg)
     {
         while (Parent.childCount > 0) DestroyImmediate(Parent.GetChild(0).gameObject);

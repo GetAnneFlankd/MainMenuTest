@@ -162,7 +162,7 @@ public class FriendsManager : MonoBehaviour
         foreach (Relationship request in incoming)
         {
             GameObject prefab = Instantiate(IncomingPrefab);
-            prefab.transform.SetParent(RequestsParent);
+            prefab.transform.SetParent(RequestsParent, false);
             prefab.GetComponent<RequestPanel>().relationship = request;
         }
     }
@@ -176,7 +176,7 @@ public class FriendsManager : MonoBehaviour
         foreach (Relationship request in outgoing)
         {
             GameObject prefab = Instantiate(OutgoingPrefab);
-            prefab.transform.SetParent(RequestsParent);
+            prefab.transform.SetParent(RequestsParent, false);
             prefab.GetComponent<OutgoingPanel>().relationship = request;
         }
     }
@@ -190,7 +190,7 @@ public class FriendsManager : MonoBehaviour
         foreach (Relationship friend in friends)
         {
             GameObject prefab = Instantiate(FriendPrefab);
-            prefab.transform.SetParent(FriendsParent);
+            prefab.transform.SetParent(FriendsParent, false);
             prefab.GetComponent<FriendPanel>().relationship = friend;
         }
     }
@@ -204,7 +204,7 @@ public class FriendsManager : MonoBehaviour
         foreach (Relationship block in blocks)
         {
             GameObject prefab = Instantiate(BlockPrefab);
-            prefab.transform.SetParent(FriendsParent);
+            prefab.transform.SetParent(FriendsParent, false);
             prefab.GetComponent<BlockedPanel>().relationship = block;
         }
     }
