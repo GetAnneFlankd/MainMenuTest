@@ -10,6 +10,8 @@ using Unity.Services.Friends.Exceptions;
 using Unity.Services.Friends.Models;
 using System.Linq;
 
+
+//Additional code for friends manager setup in AuthenticationManager.cs
 public class FriendsManager : MonoBehaviour
 {
     public static bool isFriendsInitialized = false;
@@ -45,7 +47,6 @@ public class FriendsManager : MonoBehaviour
     {
         SubscribeToFriendsEventCallback();
         SetupButtons();
-        //await ChangeStatus((Availability)PlayerPrefs.GetInt("Avaliability"));
     }
     private void CopyToClipboard()
     {
@@ -75,22 +76,64 @@ public class FriendsManager : MonoBehaviour
     {
         if (isFriendsInitialized)
         {
+            YourUsernameTextField.text = AuthenticationService.Instance.PlayerName;
+            RefreshStatusButtons();
             RefreshIncoming();
             RefreshFriends();
-            YourUsernameTextField.text = AuthenticationService.Instance.PlayerName;
         }
         else
         {
             informationUI.Error("Friends services not initialized, please restart your game");
         }
     }
+    private void RefreshStatusButtons()
+    {
+        int avaliabilityIndex = PlayerPrefs.GetInt("Avaliability", 1);
+        SetButtonColour(OnlineStatus, avaliabilityIndex == 1, Color.green);
+        SetButtonColour(BusyStatus, avaliabilityIndex == 2, Color.lightSkyBlue);
+        SetButtonColour(AwayStatus, avaliabilityIndex == 3, Color.darkOrange);
+        SetButtonColour(InvisibleStatus, avaliabilityIndex == 4, Color.deepPink);
+    }
+    private void RefreshFriendsListButtons(Button pressedButton)
+    {
+        //If the button was the friends buttons then return 0, else return 1
+        int selectedButton = pressedButton == FriendsButton ? 0 : 1;
+        SetButtonColour(FriendsButton, selectedButton == 0, Color.mediumSeaGreen);
+        SetButtonColour(BlockedButton, selectedButton == 1, Color.indianRed);
+    }
+    private void RefreshRequestsListButtons(Button pressedButton)
+    {
+        //If the button was the incoming buttons then return 0, else return 1
+        int selectedButton = pressedButton == IncomingButton ? 0 : 1;
+        SetButtonColour(IncomingButton, selectedButton == 0, Color.mediumSeaGreen);
+        SetButtonColour(OutgoingButton, selectedButton == 1, Color.goldenRod);
+    }
+    private void SetButtonColour(Button button, bool isSelected, Color activeColour)
+    {
+        ColorBlock cb = ColorBlock.defaultColorBlock;
+
+        if (isSelected)
+        {
+            cb.normalColor = activeColour;
+            cb.highlightedColor = activeColour;
+            cb.selectedColor = activeColour;
+            cb.pressedColor = activeColour * 0.8f;
+        }
+        else
+        {
+            cb.normalColor = Color.white;
+            cb.highlightedColor = Color.gray8;
+            cb.selectedColor = Color.white;
+        }
+        button.colors = cb;
+    }
     public async Task ChangeStatus(Availability status)
     {
         try
         {
             await FriendsService.Instance.SetPresenceAsync(status, currentActivity);
-            informationUI.Info("You updated your status to: " + status.ToString());
             PlayerPrefs.SetInt("Avaliability", (int)status);
+            RefreshStatusButtons();
         }
         catch (FriendsServiceException ex)
         {
@@ -113,7 +156,7 @@ public class FriendsManager : MonoBehaviour
         try
         {
             FriendsService.Instance.MessageReceived += (IMessageReceivedEvent) => {
-                ReceiveFriendRequest(IMessageReceivedEvent.UserId);
+                
             };
             FriendsService.Instance.PresenceUpdated += (IMessageReceivedEvent) => {
                 
@@ -153,6 +196,7 @@ public class FriendsManager : MonoBehaviour
     }
     public void RefreshIncoming()
     {
+        RefreshRequestsListButtons(IncomingButton);
         foreach (Transform child in RequestsParent)
         {
             Destroy(child.gameObject);
@@ -168,6 +212,7 @@ public class FriendsManager : MonoBehaviour
     }
     public void RefreshOutgoing()
     {
+        RefreshRequestsListButtons(OutgoingButton);
         foreach (Transform child in RequestsParent)
         {
             Destroy(child.gameObject);
@@ -182,6 +227,7 @@ public class FriendsManager : MonoBehaviour
     }
     public void RefreshFriends()
     {
+        RefreshFriendsListButtons(FriendsButton);
         foreach (Transform child in FriendsParent)
         {
             Destroy(child.gameObject);
@@ -196,6 +242,7 @@ public class FriendsManager : MonoBehaviour
     }
     public void RefreshBlocked()
     {
+        RefreshFriendsListButtons(BlockedButton);
         foreach (Transform child in FriendsParent)
         {
             Destroy(child.gameObject);

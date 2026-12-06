@@ -5,10 +5,12 @@ using Unity.Services.Core;
 using System;
 using Unity.Services.Friends;
 using Unity.Services.Friends.Exceptions;
+using Unity.Services.Friends.Models;
 
 public class AuthenticationManager : MonoBehaviour
 {
     public AuthenticationUI authenticationUI;
+    public FriendsManager friendsManager;
     async void Awake()
     {
         try
@@ -183,6 +185,7 @@ public class AuthenticationManager : MonoBehaviour
         try
         {
             await FriendsService.Instance.InitializeAsync();
+            await friendsManager.ChangeStatus((Availability)PlayerPrefs.GetInt("Avaliability"));
             Debug.Log("You have " + FriendsService.Instance.Friends.Count + " Friends!");
             FriendsManager.isFriendsInitialized = true;
         }

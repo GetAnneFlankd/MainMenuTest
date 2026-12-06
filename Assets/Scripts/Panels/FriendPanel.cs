@@ -30,7 +30,7 @@ public class FriendPanel : MonoBehaviour
     }
     public void Invite()
     {
-        Debug.LogWarning("Not implemented yet");
+        PartyManager.Instance.OnPartyInviteSent(relationship.Member.Id);
     }
     public void Block()
     {
